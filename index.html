@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17336B">
+<title>New Yorkers · prototype</title>
+<meta name="description" content="New Yorkers: find your spots, find your people. Class prototype for TMGT PS5133.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* New Yorkers prototype
+   Brand: Low Library Navy #17336B, Columbia Blue #B9D9EB, NY Orange #FF5A1F, Stoop Cream #FFF8F0
+   Type: Fredoka (headings), Nunito Sans (body). Spacing scale: 4 / 8 / 12 / 16 / 24 / 32 */
+:root{
+  color-scheme:light;
+  --navy:#17336B; --navy2:#0f2550; --blue:#B9D9EB; --blue2:#E8F2F9; --orange:#FF5A1F; --orange-dk:#D9430E;
+  --cream:#FFF8F0; --ink:#17336B; --sub:#4D5B78; --line:#DFE5EE; --card:#FFFFFF;
+  --ok:#1F7A4D; --ok-bg:#E6F4EC; --warn:#A33A00; --warn-bg:#FFEDE3;
+  --r:16px;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:#E6ECF3;color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+.phone{max-width:430px;margin:0 auto;min-height:100svh;background:var(--cream);display:flex;flex-direction:column;position:relative}
+@media(min-width:640px){body{padding:24px 0}.phone{min-height:0;height:min(880px,calc(100vh - 48px));border-radius:34px;overflow:hidden;box-shadow:0 24px 60px rgba(23,51,107,.22)}}
+header.bar{display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 16px 8px;background:var(--cream);border-bottom:1px solid transparent}
+header.bar.scrolled{border-bottom-color:var(--line)}
+.brand{display:flex;align-items:center;gap:8px;white-space:nowrap;font:700 20px Fredoka,sans-serif;color:var(--navy);text-decoration:none}
+.iconbtn,.textbtn{border:0;background:none;color:var(--navy);font:inherit;font-weight:800;cursor:pointer;border-radius:12px;min-height:44px}
+.iconbtn{width:44px;display:grid;place-items:center}
+.textbtn{padding:0 10px;font-size:14px}
+#restart{margin-left:auto}
+.demo+#restart{margin-left:0}
+@media(max-width:359px){.demo{display:none}.brand{font-size:18px}}
+.demo{font-size:12px;font-weight:800;color:var(--sub);background:var(--blue2);padding:4px 10px;border-radius:99px;margin-left:auto}
+main{flex:1;overflow-y:auto;padding:4px 20px calc(28px + env(safe-area-inset-bottom));min-height:0}
+h1{font:700 30px/1.1 Fredoka,sans-serif;margin:8px 0 8px;letter-spacing:-.2px;outline:none}
+h2{font:600 18px/1.25 Fredoka,sans-serif;margin:0 0 6px}
+p{margin:0 0 12px}
+.sub{color:var(--sub)}
+.small{font-size:13px}
+.lbl{font-size:13px;font-weight:800;color:var(--sub);margin:20px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:12px 0}
+.panel{background:var(--blue2);border-radius:var(--r);padding:14px 16px;margin:12px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border:0;border-radius:14px;background:var(--orange);color:#fff;font:800 16px "Nunito Sans",sans-serif;cursor:pointer;margin-top:12px;padding:0 16px;text-align:center}
+.btn:hover{background:var(--orange-dk)}
+.btn.sec{background:var(--blue2);color:var(--navy)}
+.btn.ghost{background:transparent;color:var(--navy);border:2px solid var(--line)}
+.btn[disabled]{opacity:.6;cursor:progress}
+.row2{display:flex;gap:10px}.row2 .btn{flex:1}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visible+label{outline:3px solid var(--orange);outline-offset:3px}
+.choice{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:14px;margin:8px 0;font:inherit;color:inherit;cursor:pointer;min-height:56px}
+.choice[aria-pressed=true]{border-color:var(--navy);background:var(--blue2)}
+.choice .ck{margin-left:auto;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.choice[aria-pressed=true] .ck{background:var(--navy);border-color:var(--navy)}
+.seg{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.seg button{flex:1;border:0;border-radius:10px;background:none;font:800 14px "Nunito Sans",system-ui,sans-serif;color:var(--navy);min-height:44px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--navy);color:#fff}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.chip{flex:none;border:1.5px solid var(--line);background:var(--card);color:var(--navy);border-radius:99px;padding:0 14px;min-height:40px;font:800 14px "Nunito Sans",system-ui,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.line{display:flex;align-items:center;gap:10px;background:var(--blue);border-radius:12px;padding:10px 12px;font-weight:800;font-size:14px}
+.bullet{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
+.track{flex:1;height:3px;background:var(--navy);position:relative;border-radius:2px}
+.track::after{content:"";position:absolute;right:-4px;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--orange)}
+.spot{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+[hidden]{display:none!important}
+.spot h2{font-size:19px}
+.meta{font-size:14px;color:var(--sub)}
+.ver{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:800;color:var(--navy);margin-top:8px}
+.tagrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:12px;font-weight:800;background:var(--blue2);border-radius:99px;padding:3px 10px}
+.saved{color:var(--ok);font-weight:800;font-size:13px}
+.banner{display:flex;justify-content:space-between;align-items:center;background:var(--navy);color:#fff;border-radius:12px;padding:10px 14px;font:600 17px Fredoka,system-ui,sans-serif}
+.banner small{font:800 11px "Nunito Sans",system-ui,sans-serif;letter-spacing:.06em}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.kv span{display:block;font-size:12px;color:var(--sub)}
+.kv b{font-size:15px}
+.note{display:flex;gap:10px;align-items:flex-start;margin-top:10px}
+.ava{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--blue);color:var(--navy)}
+.status{display:flex;gap:10px;align-items:flex-start;border-radius:14px;padding:12px 14px;margin:12px 0;font-weight:700}
+.status.ok{background:var(--ok-bg);color:var(--ok)}
+.status.warn{background:var(--warn-bg);color:var(--warn)}
+.status svg{flex:none;margin-top:2px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.switch:first-of-type{border-top:0}
+.tog{width:52px;height:32px;border-radius:99px;border:0;background:#C6CFDC;position:relative;cursor:pointer;flex:none}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}
+.tog[aria-checked=true]{background:var(--navy)}.tog[aria-checked=true]::after{left:23px}
+.skel{height:118px;border-radius:var(--r);margin:12px 0;background:linear-gradient(90deg,#EEF2F7 25%,#F8FAFC 50%,#EEF2F7 75%);background-size:300% 100%;animation:sh 1.1s infinite linear}
+@keyframes sh{to{background-position:-150% 0}}
+.empty{text-align:center;padding:24px 8px}
+.empty svg{margin:8px auto 4px;display:block}
+.hero{position:relative;margin:-4px -20px 0;height:300px;background:#17336B url(low.jpg) center 35%/cover no-repeat;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:20px}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,37,80,.05),rgba(15,37,80,.35) 45%,rgba(15,37,80,.95))}
+.hero>*{position:relative}
+.hero h1{color:#fff;font-size:32px;margin:6px 0 0}
+.eyebrow{font-size:12px;font-weight:800;letter-spacing:.08em}
+.credit{position:absolute;top:10px;right:12px;font-size:10px;color:#fff;opacity:.85;text-decoration:none}
+.steps{margin:6px 0 0;padding:0;list-style:none}
+.steps li{display:flex;gap:10px;padding:6px 0}
+.steps b{width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:12px;flex:none;margin-top:1px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fade{animation:fd .22s ease-out}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fade,.skel{animation:none}.tog::after{transition:none}}
+.toast{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px;font-weight:700;font-size:14px;opacity:0;transform:translateY(12px);transition:.2s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header class="bar" id="bar">
+    <button class="iconbtn" id="back" aria-label="Back" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <span class="brand" aria-label="new yorkers">
+      <svg width="22" height="28" viewBox="0 0 26 32" aria-hidden="true"><path d="M13 31C13 31 1 18.5 1 12A12 12 0 0 1 25 12C25 18.5 13 31 13 31Z" fill="#17336B"/><circle cx="10" cy="12" r="5" fill="#B9D9EB"/><circle cx="16" cy="12" r="5" fill="#FF5A1F"/><path d="M13 8.1a5 5 0 0 1 0 7.8a5 5 0 0 1 0-7.8Z" fill="#fff"/></svg>
+      new yorkers
+    </span>
+    <span class="demo">Demo</span>
+    <button class="textbtn" id="restart">Restart</button>
+  </header>
+  <main id="app"></main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+<script>
+{
+/* ---------- Seeded demo data (fictional, consistent across screens) ---------- */
+const SPOTS = [
+  { id: "brr", name: "Bleecker Reading Room", kind: "Café", area: "West Village", walk: "4 min walk from Christopher St", price: "Drip coffee $4.50", cost: "under10", needs: ["study", "people", "bubble"],
+    recs: 23, tags: ["Quiet study", "Outlets", "Meetups"], why: "Quiet places to read, outlets at every table, and room to come on your own.",
+    notes: [["M.R.", "SIPA ’26", "Nobody rushes you after one coffee. I come here every Saturday."], ["J.E.", "SEAS ’27", "Back room is quiet before 4. Good first place off campus."]],
+    order: "$4.50 drip coffee", goodfor: "Quiet study", meetup: true },
+  { id: "lib", name: "Neighborhood library", kind: "NYPL branch", area: "West Village", walk: "7 min walk from Christopher St", price: "Free", cost: "free", needs: ["study", "bubble"],
+    recs: 14, tags: ["Free", "Quiet study", "Step-free entry"], why: "Free, silent reading room. Bring a sweater.",
+    notes: [["H.T.", "SPS ’27", "Free and quiet when campus libraries are packed."]], order: "Free", goodfor: "Silent study", meetup: false },
+  { id: "corner", name: "Corner Bookshop Café", kind: "Bookstore café", area: "West Village", walk: "6 min walk from Christopher St", price: "Tea and a pastry $7", cost: "under10", needs: ["people", "bubble"],
+    recs: 11, tags: ["Group tables", "Book club Thursdays"], why: "Big shared tables and a Thursday book club that’s easy to join.",
+    notes: [["S.L.", "GSAS ’27", "Easy way to meet people without it feeling forced."]], order: "$7 tea + pastry", goodfor: "Meeting people", meetup: false },
+  { id: "pier", name: "Hudson River pier benches", kind: "Park", area: "Hudson River Park", walk: "9 min walk from Christopher St", price: "Free", cost: "free", needs: ["bubble"],
+    recs: 8, tags: ["Free", "Outdoors", "Sunset"], why: "Ten minutes here and the city feels like yours.",
+    notes: [["D.K.", "CC ’28", "Best reset after a long week."]], order: "Free", goodfor: "A break", meetup: false },
+];
+const SESSIONS = {
+  sat: { id: "sat", day: "Sat, Dec 5", time: "2:30–3:15 p.m.", left: 1 },
+  sun: { id: "sun", day: "Sun, Dec 6", time: "11:00–11:45 a.m.", left: 4 },
+};
+const NEEDS = [["study", "A quiet place to study"], ["people", "Somewhere to meet people"], ["bubble", "Just get out of the Columbia bubble"]];
+const FILTERS = [["all", "All picks"], ["study", "Quiet study"], ["people", "Meet people"], ["free", "Free"]];
+
+/* ---------- State ---------- */
+const fresh = () => ({ screen: "welcome", stack: [], need: "study", budget: "under10", filter: "all", spot: null, saved: new Set(),
+  showProgram: false, satFull: false, rsvp: null, calendar: false, loading: false });
+let S = fresh();
+const app = document.getElementById("app"), back = document.getElementById("back"), toastEl = document.getElementById("toast");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let tt; const toast = m => { toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove("show"), 2600); };
+const spotById = id => SPOTS.find(s => s.id === id);
+const ICON = {
+  check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>',
+  warn: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
+  ok: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>',
+  lock: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+};
+
+/* ---------- Navigation ---------- */
+function go(screen, opts) { S.stack.push(S.screen); S.screen = screen; Object.assign(S, opts || {}); render(true); }
+function goBack() { if (!S.stack.length) return; S.screen = S.stack.pop(); render(true); }
+function visiblePicks() {
+  return SPOTS.filter(s => {
+    if (S.filter === "study" && !s.needs.includes("study")) return false;
+    if (S.filter === "people" && !s.needs.includes("people")) return false;
+    if (S.filter === "free" && s.cost !== "free") return false;
+    if (S.budget === "free" && s.cost !== "free") return false;
+    return true;
+  }).sort((a, b) => (b.needs.includes(S.need) - a.needs.includes(S.need)) || b.recs - a.recs);
+}
+
+/* ---------- Screens ---------- */
+const V = {
+  welcome: () => `
+    <div class="hero" role="img" aria-label="Low Memorial Library at Columbia on a sunny day">
+      <a class="credit" href="https://commons.wikimedia.org/wiki/File:Columbia_University_Library_-_panoramio.jpg" target="_blank" rel="noopener">Photo: Bohao Zhao, CC BY 3.0</a>
+      <span class="eyebrow">YOU SCANNED THE “NEXT STOP” AD · 116 ST</span>
+      <h1 tabindex="-1">Find a spot that feels like yours.</h1>
+    </div>
+    <p class="sub" style="margin-top:16px">Places verified Columbia students actually go, and small meetups so you don’t have to go alone.</p>
+    <div class="card"><div class="note" style="margin:0"><span style="color:var(--navy)">${ICON.lock}</span><div class="small"><b>We check</b> that you’re a current Columbia student.<br><b>We don’t collect</b> your courses, visa status or contacts.</div></div></div>
+    <button class="btn" data-act="signin">Sign in with your UNI</button>
+    <p class="small sub" style="text-align:center;margin-top:10px">Demo: no real sign-in. You’ll continue as a sample student.</p>`,
+
+  need: () => `
+    <h1 tabindex="-1">What do you need this afternoon?</h1>
+    <p class="sub">We’ll start with spots that fit. You can change this anytime.</p>
+    <div role="group" aria-label="What you need">
+      ${NEEDS.map(([k, t]) => `<button class="choice" aria-pressed="${S.need === k}" data-need="${k}"><span>${t}</span><span class="ck">${S.need === k ? '<span style="color:#fff">' + ICON.check + "</span>" : ""}</span></button>`).join("")}
+    </div>
+    <div class="lbl" id="budlbl">Budget for today · only you see this</div>
+    <div class="seg" role="group" aria-labelledby="budlbl">
+      ${[["free", "Free"], ["under10", "Under $10"], ["any", "Flexible"]].map(([k, t]) => `<button aria-pressed="${S.budget === k}" data-budget="${k}">${t}</button>`).join("")}
+    </div>
+    <button class="btn" data-act="toExplore">Show spots near Christopher St</button>`,
+
+  explore: () => {
+    const list = visiblePicks();
+    const body = S.loading ? '<div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div><p class="sr" role="status">Loading spots</p>'
+      : list.length ? list.map(s => `
+        <div class="card"><button class="spot" data-spot="${s.id}" aria-label="${esc(s.name)}, ${esc(s.price)}, ${esc(s.walk)}">
+          <h2>${esc(s.name)}</h2>
+          <div class="meta">${esc(s.kind)} · ${esc(s.walk)}</div>
+          <div class="meta">${esc(s.price)}</div>
+          <div class="ver">${ICON.check} Recommended by ${s.recs} verified Columbia students</div>
+          ${S.saved.has(s.id) ? `<div class="saved" style="margin-top:6px">✓ Saved</div>` : ""}
+        </button></div>`).join("")
+      : `<div class="empty card">
+          <svg width="44" height="54" viewBox="0 0 26 32" aria-hidden="true"><path d="M13 31C13 31 1 18.5 1 12A12 12 0 0 1 25 12C25 18.5 13 31 13 31Z" fill="#DFE5EE"/><circle cx="13" cy="12" r="5" fill="#fff"/></svg>
+          <h2>No ${S.filter === "people" ? "free meetups" : "matches"} nearby right now</h2>
+          <p class="sub small">Free spots near Christopher St are study spaces and parks. Spots for meeting people cost a little.</p>
+          <button class="btn sec" data-act="widen">Include spots under $10</button>
+          <button class="btn ghost" data-act="clear">Clear filters</button>
+        </div>`;
+    return `
+    <h1 tabindex="-1">Your next stop.</h1>
+    <p class="sub">Spots classmates recommend near Christopher St.</p>
+    <div class="line" aria-label="1 train from 116 Street to Christopher Street, about 25 minutes"><span class="bullet">1</span>116 St <span class="track" aria-hidden="true"></span> Christopher St <span style="margin-left:auto">25 min</span></div>
+    <div class="lbl" id="flbl">Show</div>
+    <div class="chips" role="group" aria-labelledby="flbl">${FILTERS.map(([k, t]) => `<button class="chip" aria-pressed="${S.filter === k}" data-filter="${k}">${t}</button>`).join("")}</div>
+    <p class="small sub">${S.budget === "free" ? "Budget: free only" : S.budget === "under10" ? "Budget: under $10" : "Budget: flexible"} · <button class="textbtn" style="min-height:32px;padding:0 4px;font-size:13px;text-decoration:underline" data-act="editNeed">Change</button></p>
+    ${body}
+    <p class="small sub" style="text-align:center">Ranked by students, never by payment.</p>`;
+  },
+
+  spot: () => {
+    const s = spotById(S.spot), saved = S.saved.has(s.id);
+    return `
+    <div class="banner"><span>you’ve found a spot.</span><small>STUDENT RECOMMENDED</small></div>
+    <h1 tabindex="-1" style="margin-top:14px">${esc(s.name)}</h1>
+    <div class="meta">${esc(s.area)} · ${esc(s.walk)}</div>
+    <div class="tagrow">${s.tags.map(t => `<span class="tag">${esc(t)}</span>`).join("")}</div>
+    <div class="panel">
+      <h2>Why classmates go</h2>
+      <p class="small" style="margin:0">${esc(s.why)}</p>
+      ${s.notes.map(([i, p, q]) => `<div class="note"><span class="ava" aria-hidden="true">${i}</span><div class="small"><i>“${esc(q)}”</i><br><span class="sub">${i} · ${p} · verified student</span></div></div>`).join("")}
+      <div class="ver">${ICON.check} ${s.recs} verified Columbia students recommend this spot</div>
+    </div>
+    <div class="kv"><div><span>Typical order</span><b>${esc(s.order)}</b></div><div><span>Good for</span><b>${esc(s.goodfor)}</b></div></div>
+    <p class="small sub">Prices checked Mon, Nov 30 · Rankings are never paid.</p>
+    ${s.meetup ? `<button class="btn" data-act="toMeetup">See the meetup here</button>` : `<div class="card small"><b>No meetup here this week.</b> Save it for later, or head over on your own.</div>`}
+    <div class="row2">
+      <button class="btn sec" data-act="save" aria-pressed="${saved}">${saved ? "✓ Saved" : "Save spot"}</button>
+      <button class="btn ghost" data-act="directions">Get directions</button>
+    </div>`;
+  },
+
+  meetup: () => {
+    const sat = SESSIONS.sat;
+    return `
+    <div class="tagrow" style="margin-top:4px"><span class="tag">First-timers welcome</span><span class="tag">Small public meetup</span></div>
+    <h1 tabindex="-1" style="margin-top:10px">Coffee &amp; a first hello</h1>
+    <div class="meta">Bleecker Reading Room · ${sat.day}, ${sat.time}</div>
+    <div class="panel">
+      <h2>Free to join · ${S.satFull ? "Full" : sat.left + " of 6 spots left"}</h2>
+      <p class="small" style="margin:0">Your student host meets you at the entrance. Come alone or bring a verified Columbia student.</p>
+      <div class="note"><span class="ava" aria-hidden="true">MK</span><div class="small"><b>Maya K.</b> · student host · SIPA ’26<br><span class="sub">Trained by SPS Student Life</span></div></div>
+    </div>
+    <div class="card"><h2>Who can see your RSVP?</h2><p class="small" style="margin:0">Only the host and students who’ve joined can see your initials. Your live location stays private.</p></div>
+    <p class="small sub">Buying coffee is optional.</p>
+    ${S.satFull ? `<button class="btn" data-act="toFull">See other times</button>` : `<button class="btn" data-act="toReview">Review my RSVP</button>`}`;
+  },
+
+  review: () => `
+    <h1 tabindex="-1">Review your RSVP</h1>
+    <p class="sub">Coffee &amp; a first hello · Sat, Dec 5, 2:30–3:15 p.m.</p>
+    <div class="card">
+      <h2>What the group will see</h2>
+      <div class="note" style="margin-top:8px"><span class="ava" aria-hidden="true">SC</span><div><b>S.C.</b>${S.showProgram ? " · MSTM, SPS" : ""}<br><span class="small sub">Initials only, unless you choose to add more</span></div></div>
+      <div class="switch" style="margin-top:12px"><span id="proglbl">Show my program (MSTM)</span><button class="tog" role="switch" aria-checked="${S.showProgram}" aria-labelledby="proglbl" data-act="toggleProgram"></button></div>
+      <div class="switch"><span>Your live location</span><b class="small">Never shared</b></div>
+    </div>
+    <p class="small sub">You can leave anytime, without explaining.</p>
+    ${S.satFull ? `<div class="status warn" role="alert">${ICON.warn}<div>Saturday is full now.</div></div><button class="btn" data-act="toFull">See other times</button>`
+      : `<button class="btn" data-act="confirm" ${S.loading ? "disabled" : ""}>${S.loading ? "Saving your spot…" : "Confirm RSVP"}</button>`}
+    <button class="btn ghost" data-act="back">Back to meetup</button>`,
+
+  full: () => `
+    <div class="status warn" role="alert">${ICON.warn}<div>This meetup just filled up.<br><span style="font-weight:600">Someone RSVP’d a moment before you. Saturday is full.</span></div></div>
+    <h1 tabindex="-1">You still have options</h1>
+    <p class="sub">Nothing you entered was lost.</p>
+    <div class="card"><h2>Same meetup, Sunday</h2><p class="small" style="margin:0">Coffee &amp; a first hello · ${SESSIONS.sun.day}, ${SESSIONS.sun.time} · ${SESSIONS.sun.left} of 6 spots left · Maya hosts</p>
+      <button class="btn" data-act="joinSun">Join Sunday instead</button></div>
+    <button class="btn sec" data-act="waitlist">Join Saturday’s waitlist</button>
+    <button class="btn ghost" data-act="solo">Go on my own and save the spot</button>`,
+
+  done: () => {
+    const r = S.rsvp;
+    if (r === "waitlist") return `
+      <div class="status ok" role="status">${ICON.ok}<div>You’re #1 on Saturday’s waitlist.</div></div>
+      <h1 tabindex="-1">We’ll ping you if a spot opens.</h1>
+      <p class="sub">Most waitlist spots open the day before. Sunday still has ${SESSIONS.sun.left} spots if you’d rather lock one in.</p>
+      <button class="btn" data-act="joinSun">Join Sunday instead</button>
+      <button class="btn ghost" data-act="toExplore2">Back to my picks</button>`;
+    if (r === "solo") return `
+      <div class="status ok" role="status">${ICON.ok}<div>Bleecker Reading Room is saved.</div></div>
+      <h1 tabindex="-1">Head over whenever you’re ready.</h1>
+      <p class="sub">1 train to Christopher St (25 min), then a 4-minute walk. Drip coffee is $4.50.</p>
+      <button class="btn" data-act="directions">Get directions</button>
+      <button class="btn ghost" data-act="toExplore2">Back to my picks</button>`;
+    const sess = SESSIONS[r];
+    return `
+      <div class="status ok" role="status">${ICON.ok}<div>You’re in. RSVP confirmed.</div></div>
+      <h1 tabindex="-1">See you ${sess.day.split(",")[0]}.</h1>
+      <div class="card">
+        <h2>Coffee &amp; a first hello</h2>
+        <div class="meta">${sess.day}, ${sess.time}<br>Bleecker Reading Room · 4 min from Christopher St</div>
+        <ul class="steps">
+          <li><b>1</b><span>Maya meets you at the entrance. Look for the sticker on the door.</span></li>
+          <li><b>2</b><span>Buying coffee is optional. Leave anytime.</span></li>
+          <li><b>3</b><span>After, we’ll ask one question: was it a good fit?</span></li>
+        </ul>
+      </div>
+      <button class="btn" data-act="calendar" aria-pressed="${S.calendar}">${S.calendar ? "✓ Added to calendar" : "Add to calendar"}</button>
+      <button class="btn ghost" data-act="toExplore2">Back to my picks</button>
+      <p class="small sub" style="text-align:center;margin-top:12px">Demo: calendar and notifications are simulated.</p>`;
+  },
+};
+
+/* ---------- Render ---------- */
+function render(moveFocus) {
+  app.innerHTML = `<div class="fade">${V[S.screen]()}</div>`;
+  back.hidden = S.screen === "welcome" || !S.stack.length;
+  app.scrollTop = 0;
+  if (moveFocus) { const h = app.querySelector("h1"); if (h) h.focus({ preventScroll: true }); }
+}
+function loadThen(ms, fn) { S.loading = true; render(false); setTimeout(() => { S.loading = false; fn(); }, ms); }
+
+app.addEventListener("scroll", () => document.getElementById("bar").classList.toggle("scrolled", app.scrollTop > 4));
+back.addEventListener("click", goBack);
+document.getElementById("restart").addEventListener("click", () => { S = fresh(); SESSIONS.sun.left = 4; render(true); toast("Demo restarted"); });
+
+app.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.need) { S.need = d.need; S.filter = d.need === "bubble" ? "all" : d.need; render(false); return; }
+  if (d.budget) { S.budget = d.budget; render(false); return; }
+  if (d.filter) { S.filter = d.filter; loadThen(450, () => render(false)); return; }
+  if (d.spot) { go("spot", { spot: d.spot }); return; }
+  switch (d.act) {
+    case "signin": loadThen(500, () => go("need")); break;
+    case "toExplore": go("explore"); loadThen(600, () => render(false)); break;
+    case "editNeed": go("need"); break;
+    case "widen": S.budget = "under10"; S.filter = "all"; loadThen(400, () => render(false)); break;
+    case "clear": S.filter = "all"; S.budget = "any"; loadThen(400, () => render(false)); break;
+    case "save": S.saved.has(S.spot) ? S.saved.delete(S.spot) : S.saved.add(S.spot); toast(S.saved.has(S.spot) ? "Saved. It’ll be in your picks." : "Removed from saved"); render(false); break;
+    case "directions": toast("Demo: this would open walking directions in your maps app"); break;
+    case "toMeetup": go("meetup"); break;
+    case "toReview": go("review"); break;
+    case "toggleProgram": S.showProgram = !S.showProgram; render(false); app.querySelector("[data-act=toggleProgram]").focus(); break;
+    case "back": goBack(); break;
+    case "confirm":
+      S.loading = true; render(false);
+      setTimeout(() => { S.loading = false;
+        S.satFull = true; go("full");
+      }, 900); break;
+    case "joinSun": SESSIONS.sun.left = Math.max(0, SESSIONS.sun.left - 1); go("done", { rsvp: "sun", calendar: false }); break;
+    case "toFull": go("full"); break;
+    case "waitlist": go("done", { rsvp: "waitlist" }); break;
+    case "solo": S.saved.add("brr"); go("done", { rsvp: "solo" }); break;
+    case "calendar": S.calendar = !S.calendar; render(false); toast(S.calendar ? "Demo: added to your calendar" : "Removed from calendar"); break;
+    case "toExplore2": S.stack = []; S.screen = "explore"; render(true); break;
+  }
+});
+render(false);
+}
+</script>
+</body>
+</html>
