@@ -65,6 +65,14 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visibl
 .bullet{width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:13px;flex:none}
 .track{flex:1;height:3px;background:var(--navy);position:relative;border-radius:2px}
 .track::after{content:"";position:absolute;right:-4px;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--orange)}
+.hoods{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hood{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer;min-height:64px}
+.hood b{font-size:15px;line-height:1.2}
+.hood span{display:flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--sub)}
+.hood[aria-pressed=true]{border-color:var(--navy);background:var(--blue2)}
+.mini{font-style:normal;width:18px;height:18px;border-radius:50%;background:var(--navy);color:#fff;display:inline-grid;place-items:center;font-size:11px;font-weight:800}
+.mini svg{width:11px;height:11px}
+.line .bullet+.bullet{margin-left:-4px}
 .spot{display:block;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 [hidden]{display:none!important}
 .spot h2{font-size:19px}
@@ -129,21 +137,86 @@ button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visibl
 <script>
 {
 /* ---------- Seeded demo data (fictional, consistent across screens) ---------- */
+/* Neighborhoods: route from 116 St–Columbia. lines = subway bullets ([] = walk). */
+const HOODS = [
+  { id: "ms", name: "Morningside Heights", short: "Near campus", lines: [], stop: "Campus", mins: 5, route: "Walk from campus" },
+  { id: "hl", name: "Harlem", short: "Harlem", lines: ["1"], stop: "125 St", mins: 6, route: "1 train, 1 stop" },
+  { id: "uws", name: "Upper West Side", short: "Upper West Side", lines: ["1"], stop: "79 St", mins: 12, route: "1 train, local" },
+  { id: "wv", name: "West Village", short: "West Village", lines: ["1"], stop: "Christopher St", mins: 25, route: "1 train, local" },
+  { id: "ev", name: "East Village", short: "East Village", lines: ["1", "L"], stop: "1 Av", via: "14 St", mins: 35, route: "1 train, then L" },
+  { id: "wb", name: "Williamsburg", short: "Williamsburg", lines: ["1", "L"], stop: "Bedford Av", via: "14 St", mins: 40, route: "1 train, then L" },
+];
 const SPOTS = [
-  { id: "brr", name: "Bleecker Reading Room", kind: "Café", area: "West Village", walk: "4 min walk from Christopher St", price: "Drip coffee $4.50", cost: "under10", needs: ["study", "people", "bubble"],
+  /* Morningside Heights */
+  { id: "mg", hood: "ms", name: "Morningside Grind", kind: "Café", area: "Morningside Heights", walk: "3 min walk from campus", price: "Coffee $3.75", cost: "under10", needs: ["study"],
+    recs: 31, tags: ["Quiet study", "Outlets", "Open till midnight"], why: "Close enough to run back for class, far enough that you won’t see your whole cohort.",
+    notes: [["A.P.", "SEAS ’27", "Upstairs is the quiet floor. Outlets on every wall."]], order: "$3.75 coffee", goodfor: "Late study", meetup: false },
+  { id: "lt", hood: "ms", name: "The Long Table", kind: "Community café", area: "Morningside Heights", walk: "6 min walk from campus", price: "Dumplings $8", cost: "under10", needs: ["people"],
+    recs: 19, tags: ["Group tables", "Language exchange Tuesdays"], why: "One long shared table and a Tuesday language exchange that makes talking to strangers easy.",
+    notes: [["R.N.", "TC ’27", "I met two of my closest friends here in week two."]], order: "$8 dumplings", goodfor: "Meeting people", meetup: false },
+  { id: "rp", hood: "ms", name: "Riverside Park steps", kind: "Park", area: "Riverside Park", walk: "8 min walk from campus", price: "Free", cost: "free", needs: ["bubble", "study"],
+    recs: 22, tags: ["Free", "Outdoors", "Hudson views"], why: "Sit by the river with a book. Feels far from campus without the commute.",
+    notes: [["L.W.", "GSAS ’28", "Best free reset within walking distance."]], order: "Free", goodfor: "A break", meetup: false },
+  /* Harlem */
+  { id: "ur", hood: "hl", name: "Uptown Records & Coffee", kind: "Record shop café", area: "Harlem", walk: "5 min walk from 125 St", price: "Cold brew $5", cost: "under10", needs: ["people", "bubble"],
+    recs: 17, tags: ["Listening nights", "Group tables"], why: "Thursday listening nights where everyone talks about the record. Easy conversation starter.",
+    notes: [["K.O.", "SPS ’27", "Feels like a real neighborhood spot, not a student one."]], order: "$5 cold brew", goodfor: "Meeting people", meetup: false },
+  { id: "hla", hood: "hl", name: "Harlem library branch", kind: "NYPL branch", area: "Harlem", walk: "7 min walk from 125 St", price: "Free", cost: "free", needs: ["study"],
+    recs: 12, tags: ["Free", "Quiet study", "Step-free entry"], why: "Big windows, free Wi-Fi and almost never full.",
+    notes: [["T.B.", "SW ’27", "My go-to when Butler is packed during midterms."]], order: "Free", goodfor: "Silent study", meetup: false },
+  { id: "sk", hood: "hl", name: "Sunday Soul Kitchen", kind: "Restaurant", area: "Harlem", walk: "4 min walk from 125 St", price: "Brunch plate $18", cost: "any", needs: ["people", "bubble"],
+    recs: 26, tags: ["Brunch", "Live music Sundays"], why: "A Sunday brunch classmates bring visiting friends to. Worth the splurge.",
+    notes: [["J.A.", "Law ’27", "Go before noon or wait an hour."]], order: "$18 brunch plate", goodfor: "Getting out", meetup: false },
+  /* Upper West Side */
+  { id: "rc", hood: "uws", name: "Riverside Reading Café", kind: "Café", area: "Upper West Side", walk: "3 min walk from 79 St", price: "Latte $5", cost: "under10", needs: ["study"],
+    recs: 15, tags: ["Quiet study", "Outlets", "No laptop limit"], why: "No time limit on laptops, even on weekends.",
+    notes: [["P.S.", "SIPA ’27", "Quieter than anything near campus on a Saturday."]], order: "$5 latte", goodfor: "Quiet study", meetup: false },
+  { id: "gc", hood: "uws", name: "Amsterdam Game Café", kind: "Board game café", area: "Upper West Side", walk: "6 min walk from 79 St", price: "Table fee $8", cost: "under10", needs: ["people"],
+    recs: 20, tags: ["Group tables", "Open game night Wed"], why: "Wednesday open tables pair you with other players. No friends needed.",
+    notes: [["E.H.", "CC ’28", "Showed up alone, left with a group chat."]], order: "$8 table fee", goodfor: "Meeting people", meetup: false },
+  { id: "r79", hood: "uws", name: "Riverside Park at 79th", kind: "Park", area: "Riverside Park", walk: "7 min walk from 79 St", price: "Free", cost: "free", needs: ["bubble"],
+    recs: 13, tags: ["Free", "Outdoors", "Sunset"], why: "Boats, sunset, and nobody from your program.",
+    notes: [["M.C.", "SPS ’27", "Bring a coffee and walk south along the water."]], order: "Free", goodfor: "A break", meetup: false },
+  /* West Village (demo meetup lives here) */
+  { id: "brr", hood: "wv", name: "Bleecker Reading Room", kind: "Café", area: "West Village", walk: "4 min walk from Christopher St", price: "Drip coffee $4.50", cost: "under10", needs: ["study", "people", "bubble"],
     recs: 23, tags: ["Quiet study", "Outlets", "Meetups"], why: "Quiet places to read, outlets at every table, and room to come on your own.",
     notes: [["M.R.", "SIPA ’26", "Nobody rushes you after one coffee. I come here every Saturday."], ["J.E.", "SEAS ’27", "Back room is quiet before 4. Good first place off campus."]],
     order: "$4.50 drip coffee", goodfor: "Quiet study", meetup: true },
-  { id: "lib", name: "Neighborhood library", kind: "NYPL branch", area: "West Village", walk: "7 min walk from Christopher St", price: "Free", cost: "free", needs: ["study", "bubble"],
+  { id: "lib", hood: "wv", name: "Neighborhood library", kind: "NYPL branch", area: "West Village", walk: "7 min walk from Christopher St", price: "Free", cost: "free", needs: ["study", "bubble"],
     recs: 14, tags: ["Free", "Quiet study", "Step-free entry"], why: "Free, silent reading room. Bring a sweater.",
     notes: [["H.T.", "SPS ’27", "Free and quiet when campus libraries are packed."]], order: "Free", goodfor: "Silent study", meetup: false },
-  { id: "corner", name: "Corner Bookshop Café", kind: "Bookstore café", area: "West Village", walk: "6 min walk from Christopher St", price: "Tea and a pastry $7", cost: "under10", needs: ["people", "bubble"],
+  { id: "corner", hood: "wv", name: "Corner Bookshop Café", kind: "Bookstore café", area: "West Village", walk: "6 min walk from Christopher St", price: "Tea and a pastry $7", cost: "under10", needs: ["people", "bubble"],
     recs: 11, tags: ["Group tables", "Book club Thursdays"], why: "Big shared tables and a Thursday book club that’s easy to join.",
     notes: [["S.L.", "GSAS ’27", "Easy way to meet people without it feeling forced."]], order: "$7 tea + pastry", goodfor: "Meeting people", meetup: false },
-  { id: "pier", name: "Hudson River pier benches", kind: "Park", area: "Hudson River Park", walk: "9 min walk from Christopher St", price: "Free", cost: "free", needs: ["bubble"],
+  { id: "pier", hood: "wv", name: "Hudson River pier benches", kind: "Park", area: "Hudson River Park", walk: "9 min walk from Christopher St", price: "Free", cost: "free", needs: ["bubble"],
     recs: 8, tags: ["Free", "Outdoors", "Sunset"], why: "Ten minutes here and the city feels like yours.",
     notes: [["D.K.", "CC ’28", "Best reset after a long week."]], order: "Free", goodfor: "A break", meetup: false },
+  /* East Village */
+  { id: "tsp", hood: "ev", name: "Tompkins Square Park", kind: "Park", area: "East Village", walk: "6 min walk from 1 Av", price: "Free", cost: "free", needs: ["bubble", "people"],
+    recs: 21, tags: ["Free", "Outdoors", "Weekend markets"], why: "Dog run, chess tables and weekend markets. Always something going on.",
+    notes: [["N.G.", "SPS ’27", "Pick-up chess on weekends. People are friendly."]], order: "Free", goodfor: "Getting out", meetup: false },
+  { id: "ash", hood: "ev", name: "Avenue A Study Hall", kind: "Café", area: "East Village", walk: "4 min walk from 1 Av", price: "Coffee $4", cost: "under10", needs: ["study"],
+    recs: 16, tags: ["Quiet study", "Outlets", "Back garden"], why: "Laptop-friendly back garden that stays quiet until evening.",
+    notes: [["V.R.", "SEAS ’27", "Worth the ride when I need a change of scene."]], order: "$4 coffee", goodfor: "Quiet study", meetup: false },
+  { id: "lgr", hood: "ev", name: "Loisaida Game Room", kind: "Board game bar", area: "East Village", walk: "7 min walk from 1 Av", price: "Table fee $8", cost: "under10", needs: ["people"],
+    recs: 14, tags: ["Group tables", "Teach-a-game Sundays"], why: "Staff teach you a game and seat you with others. Built for going solo.",
+    notes: [["F.D.", "GSAS ’27", "Sunday afternoons are the easiest to join."]], order: "$8 table fee", goodfor: "Meeting people", meetup: false },
+  /* Williamsburg */
+  { id: "dp", hood: "wb", name: "Domino Park", kind: "Park", area: "Williamsburg", walk: "10 min walk from Bedford Av", price: "Free", cost: "free", needs: ["bubble"],
+    recs: 18, tags: ["Free", "Outdoors", "Skyline views"], why: "The Manhattan skyline from the other side. Feels like a trip.",
+    notes: [["H.L.", "SIPA ’27", "Go at sunset, then get food nearby."]], order: "Free", goodfor: "A break", meetup: false },
+  { id: "bw", hood: "wb", name: "Bedford Workshop Café", kind: "Café", area: "Williamsburg", walk: "3 min walk from Bedford Av", price: "Coffee $5", cost: "under10", needs: ["study"],
+    recs: 11, tags: ["Quiet study", "Outlets", "Big tables"], why: "Big tables and a strict quiet zone in the back.",
+    notes: [["O.S.", "SPS ’27", "Combine a study session with a Brooklyn afternoon."]], order: "$5 coffee", goodfor: "Quiet study", meetup: false },
+  { id: "mm", hood: "wb", name: "North 6th Makers Market", kind: "Weekend market", area: "Williamsburg", walk: "5 min walk from Bedford Av", price: "Free to browse", cost: "free", needs: ["people", "bubble"],
+    recs: 15, tags: ["Free", "Weekends", "Food stalls"], why: "Free to wander, and the stall owners love to chat.",
+    notes: [["C.Y.", "TC ’28", "Easy weekend plan with a new friend."]], order: "Free to browse", goodfor: "Getting out", meetup: false },
 ];
+const hoodById = id => HOODS.find(h => h.id === id);
+const WALK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M9 21l3-7 3 3v4M7 12l3-4h4l2 4"/></svg>';
+const routeStrip = h => h.lines.length
+  ? `<div class="line" aria-label="${h.lines.join(" then ")} train from 116 Street to ${h.stop}, about ${h.mins} minutes">${h.lines.map(l => `<span class="bullet">${l}</span>`).join("")}116 St <span class="track" aria-hidden="true"></span> ${h.stop} <span style="margin-left:auto">${h.mins} min</span></div>${h.via ? `<p class="small sub" style="margin:6px 0 0">Change to the L at ${h.via}.</p>` : ""}`
+  : `<div class="line" aria-label="Walk from campus, about ${h.mins} minutes"><span class="bullet">${WALK}</span>Columbia <span class="track" aria-hidden="true"></span> nearby <span style="margin-left:auto">${h.mins} min walk</span></div>`;
 const SESSIONS = {
   sat: { id: "sat", day: "Sat, Dec 5", time: "2:30–3:15 p.m.", left: 1 },
   sun: { id: "sun", day: "Sun, Dec 6", time: "11:00–11:45 a.m.", left: 4 },
@@ -152,7 +225,7 @@ const NEEDS = [["study", "A quiet place to study"], ["people", "Somewhere to mee
 const FILTERS = [["all", "All picks"], ["study", "Quiet study"], ["people", "Meet people"], ["free", "Free"]];
 
 /* ---------- State ---------- */
-const fresh = () => ({ screen: "welcome", stack: [], need: "study", budget: "under10", filter: "all", spot: null, saved: new Set(),
+const fresh = () => ({ screen: "welcome", stack: [], need: "study", hood: "wv", budget: "under10", filter: "all", spot: null, saved: new Set(),
   showProgram: false, satFull: false, rsvp: null, calendar: false, loading: false });
 let S = fresh();
 const app = document.getElementById("app"), back = document.getElementById("back"), toastEl = document.getElementById("toast");
@@ -171,6 +244,8 @@ function go(screen, opts) { S.stack.push(S.screen); S.screen = screen; Object.as
 function goBack() { if (!S.stack.length) return; S.screen = S.stack.pop(); render(true); }
 function visiblePicks() {
   return SPOTS.filter(s => {
+    if (s.hood !== S.hood) return false;
+    if (S.budget === "under10" && s.cost === "any") return false;
     if (S.filter === "study" && !s.needs.includes("study")) return false;
     if (S.filter === "people" && !s.needs.includes("people")) return false;
     if (S.filter === "free" && s.cost !== "free") return false;
@@ -198,14 +273,18 @@ const V = {
     <div role="group" aria-label="What you need">
       ${NEEDS.map(([k, t]) => `<button class="choice" aria-pressed="${S.need === k}" data-need="${k}"><span>${t}</span><span class="ck">${S.need === k ? '<span style="color:#fff">' + ICON.check + "</span>" : ""}</span></button>`).join("")}
     </div>
+    <div class="lbl" id="hoodlbl">Where do you want to go? · travel time from 116 St</div>
+    <div class="hoods" role="group" aria-labelledby="hoodlbl">
+      ${HOODS.map(h => `<button class="hood" aria-pressed="${S.hood === h.id}" data-hood="${h.id}"><b>${h.short}</b><span>${h.lines.length ? h.lines.map(l => `<i class="mini">${l}</i>`).join("") : `<i class="mini">${WALK}</i>`} ${h.mins} min</span></button>`).join("")}
+    </div>
     <div class="lbl" id="budlbl">Budget for today · only you see this</div>
     <div class="seg" role="group" aria-labelledby="budlbl">
       ${[["free", "Free"], ["under10", "Under $10"], ["any", "Flexible"]].map(([k, t]) => `<button aria-pressed="${S.budget === k}" data-budget="${k}">${t}</button>`).join("")}
     </div>
-    <button class="btn" data-act="toExplore">Show spots near Christopher St</button>`,
+    <button class="btn" data-act="toExplore">Show spots in ${esc(hoodById(S.hood).name)}</button>`,
 
   explore: () => {
-    const list = visiblePicks();
+    const list = visiblePicks(), h = hoodById(S.hood);
     const body = S.loading ? '<div class="skel" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div><p class="sr" role="status">Loading spots</p>'
       : list.length ? list.map(s => `
         <div class="card"><button class="spot" data-spot="${s.id}" aria-label="${esc(s.name)}, ${esc(s.price)}, ${esc(s.walk)}">
@@ -218,14 +297,16 @@ const V = {
       : `<div class="empty card">
           <svg width="44" height="54" viewBox="0 0 26 32" aria-hidden="true"><path d="M13 31C13 31 1 18.5 1 12A12 12 0 0 1 25 12C25 18.5 13 31 13 31Z" fill="#DFE5EE"/><circle cx="13" cy="12" r="5" fill="#fff"/></svg>
           <h2>No ${S.filter === "people" ? "free meetups" : "matches"} nearby right now</h2>
-          <p class="sub small">Free spots near Christopher St are study spaces and parks. Spots for meeting people cost a little.</p>
-          <button class="btn sec" data-act="widen">Include spots under $10</button>
+          <p class="sub small">Nothing in ${esc(h.name)} fits these filters yet. Try a wider budget, or look in another neighborhood.</p>
+          <button class="btn sec" data-act="widen">${S.budget === "free" ? "Include spots under $10" : "Show all picks here"}</button>
           <button class="btn ghost" data-act="clear">Clear filters</button>
         </div>`;
     return `
     <h1 tabindex="-1">Your next stop.</h1>
-    <p class="sub">Spots classmates recommend near Christopher St.</p>
-    <div class="line" aria-label="1 train from 116 Street to Christopher Street, about 25 minutes"><span class="bullet">1</span>116 St <span class="track" aria-hidden="true"></span> Christopher St <span style="margin-left:auto">25 min</span></div>
+    <p class="sub">Spots classmates recommend in ${esc(h.name)}.</p>
+    <div class="lbl" id="hlbl" style="margin-top:4px">Neighborhood</div>
+    <div class="chips" role="group" aria-labelledby="hlbl">${HOODS.map(x => `<button class="chip" aria-pressed="${S.hood === x.id}" data-hood="${x.id}">${x.short}</button>`).join("")}</div>
+    ${routeStrip(h)}
     <div class="lbl" id="flbl">Show</div>
     <div class="chips" role="group" aria-labelledby="flbl">${FILTERS.map(([k, t]) => `<button class="chip" aria-pressed="${S.filter === k}" data-filter="${k}">${t}</button>`).join("")}</div>
     <p class="small sub">${S.budget === "free" ? "Budget: free only" : S.budget === "under10" ? "Budget: under $10" : "Budget: flexible"} · <button class="textbtn" style="min-height:32px;padding:0 4px;font-size:13px;text-decoration:underline" data-act="editNeed">Change</button></p>
@@ -332,6 +413,7 @@ function render(moveFocus) {
   app.innerHTML = `<div class="fade">${V[S.screen]()}</div>`;
   back.hidden = S.screen === "welcome" || !S.stack.length;
   app.scrollTop = 0;
+  app.querySelectorAll(".chips").forEach(row => { const c = row.querySelector("[aria-pressed=true]"); if (c) row.scrollLeft = c.offsetLeft - row.offsetLeft - 16; });
   if (moveFocus) { const h = app.querySelector("h1"); if (h) h.focus({ preventScroll: true }); }
 }
 function loadThen(ms, fn) { S.loading = true; render(false); setTimeout(() => { S.loading = false; fn(); }, ms); }
@@ -345,13 +427,14 @@ app.addEventListener("click", e => {
   const d = b.dataset;
   if (d.need) { S.need = d.need; S.filter = d.need === "bubble" ? "all" : d.need; render(false); return; }
   if (d.budget) { S.budget = d.budget; render(false); return; }
+  if (d.hood) { S.hood = d.hood; if (S.screen === "explore") loadThen(450, () => render(false)); else render(false); return; }
   if (d.filter) { S.filter = d.filter; loadThen(450, () => render(false)); return; }
   if (d.spot) { go("spot", { spot: d.spot }); return; }
   switch (d.act) {
     case "signin": loadThen(500, () => go("need")); break;
     case "toExplore": go("explore"); loadThen(600, () => render(false)); break;
     case "editNeed": go("need"); break;
-    case "widen": S.budget = "under10"; S.filter = "all"; loadThen(400, () => render(false)); break;
+    case "widen": S.budget = S.budget === "free" ? "under10" : "any"; S.filter = "all"; loadThen(400, () => render(false)); break;
     case "clear": S.filter = "all"; S.budget = "any"; loadThen(400, () => render(false)); break;
     case "save": S.saved.has(S.spot) ? S.saved.delete(S.spot) : S.saved.add(S.spot); toast(S.saved.has(S.spot) ? "Saved. It’ll be in your picks." : "Removed from saved"); render(false); break;
     case "directions": toast("Demo: this would open walking directions in your maps app"); break;
